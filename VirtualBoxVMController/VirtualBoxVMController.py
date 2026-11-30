@@ -122,6 +122,7 @@ KEY_MAP = {
     "win": ("e0", "5b", "e0", "db"),
     "windows": ("e0", "5b", "e0", "db"),
     "super": ("e0", "5b", "e0", "db"),
+    "meta": ("e0", "5b", "e0", "db"),
 }
 
 def VMCreator():
@@ -624,7 +625,7 @@ Keys:
     Caps Lock
     Shift
     Control
-    Super/Windows
+    Super/Windows/Meta
     Alt
     Enter
     Backspace

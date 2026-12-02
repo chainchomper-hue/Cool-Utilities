@@ -28,6 +28,11 @@ A collection of useful utilites written in python such as a calculator, random n
   
 - Pomodoro Timer ( PomodoroTimer.py )
   - Allows you to run focused work and break sessions with countdowns and timers.
+  - Includes a seperate timer window that can be used to keep track of the time while doing other things.
+  
+- Color Converter ( ColourConverter.py )
+  - Allows you to convert between RGB, HEX, and HSL color formats.
+  
 
 ## Project files
 
@@ -39,6 +44,8 @@ A collection of useful utilites written in python such as a calculator, random n
 - `/VirtualBoxVMController/VirtualBoxVMController.py` - VirtualBox VM controller.
 - `/PomodoroTimer/PomodoroTimer.py` - Pomodoro timer.
   - `/PomodoroTimer/PomodoroTimerWindow.py` - Part of the Pomodoro timer, cannot be ran seperately.
+- `/ColourConverter/ColourConverter.py` - Color converter.
+- `/About/About.py` - About page for the project.
 
 ## Getting started
 
@@ -59,13 +66,14 @@ python RandomNumberGenerator.py
 python TodoList.py
 python VirtualBoxVMController.py
 python PomodoroTimer.py
+python ColourConverter.py
 ```
 
 ## Requirements, compatibility, and notes
 
 - You must use Python 3.10 or later to use all features.
 - MacOS functionality has been added but HAS NOT BEEN TESTED due to me not having a Mac.
-- All utilities other than the Pomodoro Timer have been tested on Windows but the Pomodoro Timer is yet to be tested due to me switching to Linux, it should still work however.
+- All utilities other than the Pomodoro Timer and Colour Converter have been tested on Windows but the Pomodoro Timer is yet to be tested due to me switching to Linux, it should still work however.
 - The core utilities only use Python's built-in modules only.
 - The VirtualBox VM Controller utility requires VirtualBox to be installed and `VBoxManage` to be available on the system.
   - Virtualbox 7.2 is recommended as it is the version the utility was created to work with but different versions may work as long as VBoxManage's syntax and commands are still the same.
@@ -93,6 +101,8 @@ Some planned ideas may include:
 - Adding VM hardware modification features to the VirtualBox VM controller.
 - Improving the todo list with more task-management and possibly encryption features.
 - Making the Pomodoro Timer notify of it ending instead of requiring it to be checked.
+- Adding more color formats to the Color Converter.
+- And of course, more utilities and features to the suite.
 
 ## AI Usage
 
@@ -104,3 +114,8 @@ Some planned ideas may include:
 ## License
 
 This project is licensed under the MIT License. Please check the file "LICENSE" for more information.
+
+## Contact
+
+Discord: chainchomper
+Email: chain.comsumer@gmail.com

@@ -13,7 +13,3 @@ __pycache__/
 # Todo Lists / Pomodoro timer files
 
 *.txt
-
-# Upcoming Utility that I'm working on but haven't finished yet, so I don't want to commit it yet.
-
-ColourConverter/ColourConverter.py

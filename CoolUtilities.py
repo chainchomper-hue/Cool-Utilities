@@ -9,7 +9,10 @@ while True:
     4. Random Number Generator
     5. Todo List
     6. Pomodoro Timer
-    7. Exit
+    7. Color Converter
+
+    8. Exit
+    9. About   
 
     More coming soon!
     ''')
@@ -42,7 +45,13 @@ while True:
             from PomodoroTimer.PomodoroTimer import StartPomodoroTimer
             StartPomodoroTimer()
         case 7:
+            from ColourConverter.ColourConverter import StartColourConverter
+            StartColourConverter()
+        case 8:
             break
+        case 9:
+            from About.About import StartAbout
+            StartAbout()
         case _:
             print("Invalid input. Please enter a valid utility number.")
             input("Press Enter to continue...")

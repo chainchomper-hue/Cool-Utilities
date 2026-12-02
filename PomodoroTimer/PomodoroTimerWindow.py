@@ -2,12 +2,10 @@ import os
 import subprocess
 import time
 
-PomodorosCompleted = 0
-
 def ClearScreen():
     subprocess.run("cls" if os.name == "nt" else "clear", shell=True)
 
-def Timer(Time, Message):
+def Timer(Time: int, Message: str):
     TimerRunning = True
     Timer = 0
     while TimerRunning:
@@ -31,7 +29,22 @@ def StartSeperatePomodoroTimerWindow():
             LongBreakInterval = int(Lines[2])
             PomodorosLength = int(Lines[3])
             TotalPomodoros = int(Lines[4])
-        print(f"{SmallBreakDuration=}, {LongBreakDuration=}, {LongBreakInterval=}, {PomodorosLength=}, {TotalPomodoros=}")
+            PomodorosCompleted = 0
+            if not SmallBreakDuration or not LongBreakDuration or not LongBreakInterval or not PomodorosLength or not TotalPomodoros:
+                print("Error: Invalid data in SeperateTimerWindowsCommunicationFileB.txt. Please run the main Pomodoro Timer program again.")
+                input("Press Enter to continue...")
+                return
+        else:
+            print("Error: Invalid data in SeperateTimerWindowsCommunicationFileB.txt. Please run the main Pomodoro Timer program again.")
+            input("Press Enter to continue...")
+            return
+        print("Seperate Pomodoro Timer Window started successfully!")
+        print(f"Small Break Duration: {SmallBreakDuration} minute/s")
+        print(f"Long Break Duration: {LongBreakDuration} minute/s")
+        print(f"Long Break Interval: {LongBreakInterval} Pomodoro/s")
+        print(f"Pomodoro Length: {PomodorosLength} minute/s")
+        print(f"Total Pomodoros: {TotalPomodoros}")
+        print("Starting Pomodoro Timer...")
         MainTimerRunning = True
         while MainTimerRunning:
             input(f"Press Enter to start a Pomodoro of {PomodorosLength} minute/s...")

@@ -1,4 +1,3 @@
-import platform
 import subprocess
 import sys
 import os
@@ -113,9 +112,9 @@ Please select the operation you would like to perform:
                     with open("SeperateTimerWindowsCommunicationFileB.txt", "w") as f:
                         f.write("THIS FILE IS USED FOR COMMUNICATION BETWEEN THE MAIN POMODORO TIMER AND THE SEPERATE TIMER WINDOW. DO NOT DELETE OR MODIFY THIS FILE.\n")
                         f.write(f"{SmallBreakDuration}, {LongBreakDuration}, {LongBreakInterval}, {PomodorosLength}, {TotalPomodoros}")
-                    if platform.system() == "Windows":
+                    if sys.platform == "win32":
                         subprocess.Popen(["python", "PomodoroTimerWindow.py"], creationflags=subprocess.CREATE_NEW_CONSOLE)
-                    elif platform.system() == "Linux":
+                    elif sys.platform == "linux":
                         if CorrectTerminal:
                             subprocess.Popen([CorrectTerminal, "-e", f"{sys.executable} PomodoroTimerWindow.py"])
                         PotentialTerminals = ["gnome-terminal", "konsole", "xterm", "lxterminal", "xfce4-terminal", "mate-terminal", "terminator"]
@@ -132,7 +131,7 @@ Please select the operation you would like to perform:
                         else:
                             print("No supported terminal emulator found. Please install one of the following: gnome-terminal, konsole, xterm, lxterminal, xfce4-terminal, mate-terminal, terminator, or disable the seperate timer window option.")
                             input("Press Enter to continue...")
-                    elif platform.system() == "Darwin":  # macOS
+                    elif sys.platform == "darwin":  # macOS
                         subprocess.Popen(["open", "-a", "Terminal", sys.executable, "PomodoroTimerWindow.py"])
                     else:
                         print("Unsupported operating system. Cannot open a new terminal window. Please disable the seperate timer window option.")

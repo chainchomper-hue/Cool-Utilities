@@ -1,16 +1,15 @@
 def StartCalculator():
     CalculatorRunning = True
-    Number = None
+    Number: float | None = None
     input("Note: Due to floating point imprecision, some results may be slightly off. Press Enter to continue...")
 
     while CalculatorRunning:
         if Number is None:
-            Number = input("Please enter your starting number: ")
+            Input = input("Please enter your starting number: ")
             try:
-                Number = float(Number)
+                Number = float(Input)
             except ValueError:
                 print("Invalid input. Please enter a valid number.")
-                Number = None
                 input("Press Enter to continue...")
                 continue
 
@@ -136,9 +135,9 @@ def StartCalculator():
                     input("Press Enter to continue...")
     # Take Factorial
             case 8:
-                Number = input("Please enter the number you would like to take the factorial of: ")
+                Input = input("Please enter the number you would like to take the factorial of: ")
                 try:
-                    Number = float(Number)
+                    Number = float(Input)
                 except ValueError:
                     print("Invalid input. Please enter a valid number.")
                     input("Press Enter to continue...")

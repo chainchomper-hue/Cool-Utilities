@@ -4,14 +4,15 @@ import re
 import os
 import sys
 CustomVboxManagePath = None
+VboxManagePath: str
 
 if CustomVboxManagePath is not None:
     VboxManagePath = CustomVboxManagePath
-elif platform.system() == "Windows":
+elif sys.platform == "win32":
     VboxManagePath = r"C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
-elif platform.system() == "Linux":
+elif sys.platform == "linux":
     VboxManagePath = r"/usr/bin/vboxmanage"
-elif platform.system() == "Darwin":
+elif sys.platform == "darwin":
     VboxManagePath = r"/Applications/VirtualBox.app/Contents/MacOS/VBoxManage"
 else:
     print("Unknown operating system. Please set the CustomVboxManagePath variable to the path of VBoxManage on your system.")
@@ -23,9 +24,10 @@ if not os.path.isfile(VboxManagePath):
     input("Press Enter to continue...")
     sys.exit(1)
     
-State = None
+State: str | None = None
+CurrentVM: str = "None"
 
-KEY_MAP = {
+KEY_MAP: dict[str, tuple[str, ...]] = {
     "a": ("1e", "9e"),                  # A
     "b": ("30", "b0"),                  # B
     "c": ("2e", "ae"),                  # C
@@ -195,20 +197,20 @@ def VMCreator():
             VMCreatorRunning = False
 
 def ComboMaker():
-    Combo = []
-    ComboMakerRunning = True
+    Combo: list[str] = []
+    ComboMakerRunning: bool = True
     while ComboMakerRunning:
         print('''
 
 Please create the special key combo you would like to press.
 
 1. Toggle a special key (Shift, Control, Alt, etc.)
-2. Toggle a normal key (A, B, C, 1, 2, 3, etc.)
+2. Toggle a normal key (A, B, C, 1, 2, 3, etc.) 
 3. Press the combo
 4. Exit
 
 ''')
-        print("Current combo is:", Combo)
+        print("Current combo is:", Combo)   
         Operation = input("Please enter the number for the operation you would like to perform: ")
         try:
             Operation = int(Operation)
@@ -269,9 +271,9 @@ Keys:
                     input("Press Enter to continue...")
                     continue
             case 3:
-                PressScanCodes = []
-                ReleaseScanCodes = []
-                CombinedScanCodes = []
+                PressScanCodes: list[str] = []
+                ReleaseScanCodes: list[str] = []
+                CombinedScanCodes: list[str] = []
                 if not Combo:
                     print("No keys in the combo. Please add keys to the combo before pressing it.")
                     input("Press Enter to continue...")
@@ -284,7 +286,7 @@ Keys:
                         ReleaseScanCodes.extend(release_codes)
                 CombinedScanCodes = PressScanCodes + ReleaseScanCodes
                 try:
-                    cmd = [VboxManagePath, "controlvm", CurrentVM, "keyboardputscancode"] + CombinedScanCodes
+                    cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "keyboardputscancode", *CombinedScanCodes]
                     subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                 except subprocess.CalledProcessError as e:
                     print(e.stderr.decode("utf-8"))
@@ -294,16 +296,18 @@ Keys:
                 print(f"Sent Combo: {Combo}")
                 input("Press Enter to continue...")
             case 4:
-                PressScanCodes = []
-                ReleaseScanCodes = []
-                CombinedScanCodes = []
-                Combo = []
-                ComboMakerRunning = False
+                PressScanCodes: list[str] = []
+                ReleaseScanCodes: list[str] = []
+                CombinedScanCodes: list[str] = []
+                Combo: list[str] = []
+                ComboMakerRunning: bool = False
+            case _:
+                print("Invalid input. Please enter a valid operation number.")
 
-def CheckForVMs():
+def CheckForVMs() -> str | None:
     global VirtualBoxVMControllerRunning
-    global CurrentVM
-    VMList = []
+    CurrentVM: str = "None"
+    VMList: list[str] = []
     try:
         VBoxManageList = subprocess.run([VboxManagePath, "list", "vms"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     except subprocess.CalledProcessError as e:
@@ -343,7 +347,8 @@ def CheckForVMs():
         return
 
     try:
-        CurrentVM = VMList[VMSelection]
+        CurrentVM = str(VMList[VMSelection])
+        return CurrentVM
     except IndexError:
         print("Please enter a valid VM number.")
         input("Press enter to continue...")
@@ -351,20 +356,20 @@ def CheckForVMs():
 def GetVMState():
     global VirtualBoxVMControllerRunning
     global State
-    State = "unknown"
+    State = "unknown"   
     try:
-        VMInfo = subprocess.run(
+        VMInfo: subprocess.CompletedProcess[str] = subprocess.run(
             [VboxManagePath, "showvminfo", CurrentVM],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
             check=True,
         )
-        VMInfo = VMInfo.stdout.strip()
-        if not VMInfo:
+        VMInfoOutput = VMInfo.stdout.strip()
+        if not VMInfoOutput:
             raise RuntimeError("No VM info returned from VBoxManage.")
 
-        for line in VMInfo.splitlines():
+        for line in VMInfoOutput.splitlines():
             if line.lower().startswith("state:"):
                 raw_state = line.split(":", 1)[1].strip().lower()
                 if not raw_state:
@@ -388,7 +393,7 @@ def StartVirtualBoxVMController():
     global VirtualBoxVMControllerRunning
     print("This utility requires VirtualBox to be installled on your system. If you do not have VirtualBox installed, please install it before using this utility.")
     input("Press Enter to continue...")
-    CurrentVM = None
+    CurrentVM = "None"
     VirtualBoxVMControllerRunning = False
     try:
         Version = subprocess.run([VboxManagePath, "--version"], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -406,16 +411,16 @@ def StartVirtualBoxVMController():
         print("VBoxManage not found. Please ensure VirtualBox is installed or the CustomVboxManagePath variable is set to the correct path.")
         input("Press Enter to continue...")
     while VirtualBoxVMControllerRunning:
-        if CurrentVM is None:
-            CheckForVMs()
+        if CurrentVM == "None":
+            CurrentVM = CheckForVMs() or "None"
             if CurrentVM == "Exit":
                 VirtualBoxVMControllerRunning = False
                 break
             if CurrentVM == "Create a new VM":
                 VMCreator()
-                CurrentVM = None
+                CurrentVM = "None"
                 continue
-            if CurrentVM == None:
+            if CurrentVM == "None":
                 continue
             GetVMState()
         print('''
@@ -455,7 +460,7 @@ Controls:
         match Operation:
             # Different VM.
             case -1:
-                CurrentVM = None
+                CurrentVM = "None"
             # Exit.
             case 0:
                 VirtualBoxVMControllerRunning = False
@@ -481,7 +486,8 @@ Controls:
                     input("Press Enter to continue...")
                     continue
                 try:
-                    subprocess.run([VboxManagePath, "startvm", CurrentVM], check=True, stderr=subprocess.PIPE)
+                    cmd: list[str] = [str(VboxManagePath), "startvm", str(CurrentVM)]
+                    subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                     GetVMState()
                 except subprocess.CalledProcessError as e:
                     print(e.stderr.decode("utf-8"))
@@ -492,7 +498,8 @@ Controls:
             case 4:
                 if State in {"running", "paused"}:
                     try:
-                        subprocess.run([VboxManagePath, "controlvm", CurrentVM, "poweroff"], check=True, stderr=subprocess.PIPE)
+                        cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "poweroff"]
+                        subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                         GetVMState()
                     except subprocess.CalledProcessError as e:
                         print(e.stderr.decode("utf-8"))
@@ -506,7 +513,8 @@ Controls:
             case 5:
                 if State == "running":
                     try:
-                        subprocess.run([VboxManagePath, "controlvm", CurrentVM, "pause"], check=True, stderr=subprocess.PIPE)
+                        cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "pause"]
+                        subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                         GetVMState()
                     except subprocess.CalledProcessError as e:
                         print(e.stderr.decode("utf-8"))
@@ -520,7 +528,8 @@ Controls:
             case 6:
                 if State == "paused":
                     try:
-                        subprocess.run([VboxManagePath, "controlvm", CurrentVM, "resume"], check=True, stderr=subprocess.PIPE)
+                        cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "resume"]
+                        subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                         GetVMState()
                     except subprocess.CalledProcessError as e:
                         print(e.stderr.decode("utf-8"))
@@ -533,7 +542,8 @@ Controls:
             case 7:
                 if State == "running":
                     try:
-                        subprocess.run([VboxManagePath, "controlvm", CurrentVM, "reset"], check=True, stderr=subprocess.PIPE)
+                        cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "reset"]
+                        subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                         GetVMState()
                     except subprocess.CalledProcessError as e:
                         print(e.stderr.decode("utf-8"))
@@ -547,7 +557,8 @@ Controls:
             case 8:
                 if State in {"running", "paused"}:
                     try:
-                        subprocess.run([VboxManagePath, "controlvm", CurrentVM, "poweroff"], check=True, stderr=subprocess.PIPE)
+                        cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "poweroff"]
+                        subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                         GetVMState()
                     except subprocess.CalledProcessError as e:
                         print(e.stderr.decode("utf-8"))
@@ -555,14 +566,16 @@ Controls:
                         input("Press Enter to continue...")
                         continue
                 try:
-                    subprocess.run([VboxManagePath, "snapshot", CurrentVM, "restorecurrent"], check=True, stderr=subprocess.PIPE)
+                    cmd: list[str] = [str(VboxManagePath), "snapshot", str(CurrentVM), "restorecurrent"]
+                    subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                 except subprocess.CalledProcessError as e:
                     print(e.stderr.decode("utf-8"))
                     print("Error occurred while restoring the VM to the latest snapshot, check above for details:")
                     input("Press Enter to continue...")
                     continue
                 try:
-                    subprocess.run([VboxManagePath, "startvm", CurrentVM], check=True)
+                    cmd: list[str] = [str(VboxManagePath), "startvm", str(CurrentVM)]
+                    subprocess.run(cmd, check=True)
                     GetVMState()
                 except subprocess.CalledProcessError as e:
                     print(e.stderr.decode("utf-8"))
@@ -577,7 +590,8 @@ Controls:
                         print("Snapshot name cannot be empty. Please enter a valid name.")
                         input("Press Enter to continue...")
                         continue
-                    subprocess.run([VboxManagePath, "snapshot", CurrentVM, "take", SnapshotName], check=True, stderr=subprocess.PIPE)
+                    cmd: list[str] = [str(VboxManagePath), "snapshot", str(CurrentVM), "take", SnapshotName]
+                    subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                 except subprocess.CalledProcessError as e:
                     print(e.stderr.decode("utf-8"))
                     print("Error occurred while taking a snapshot of the VM, check above for details:")
@@ -588,7 +602,8 @@ Controls:
                 if State == "running":
                     Text = input("Please type the text you want to send to the VM: ")
                     try:
-                        subprocess.run([VboxManagePath, "controlvm", CurrentVM, "keyboardputstring", Text], check=True, stderr=subprocess.PIPE)
+                        cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "keyboardputstring", Text]
+                        subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                     except subprocess.CalledProcessError as e:
                         print(e.stderr.decode("utf-8"))
                         print("Error occurred while sending text to the VM, check above for details:")
@@ -597,7 +612,8 @@ Controls:
                     EnterAfterText = input("Do you want to press Enter? (y/n): ").strip().lower()
                     if EnterAfterText in ["y", "yes"]:
                         try:
-                            subprocess.run([VboxManagePath, "controlvm", CurrentVM, "keyboardputscancode", "1c", "9c"], check=True, stderr=subprocess.PIPE)
+                            cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "keyboardputscancode", "1c", "9c"]
+                            subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                         except subprocess.CalledProcessError as e:
                             print(e.stderr.decode("utf-8"))
                             print("Error occurred while sending Enter to the VM, check above for details:")
@@ -642,7 +658,7 @@ Keys:
                         continue
                     if Key in KEY_MAP:
                         try:
-                            cmd = [VboxManagePath, "controlvm", CurrentVM, "keyboardputscancode"] + list(KEY_MAP[Key.lower()])
+                            cmd: list[str] = [str(VboxManagePath), "controlvm", str(CurrentVM), "keyboardputscancode"] + list(KEY_MAP[Key.lower()])
                             subprocess.run(cmd, check=True, stderr=subprocess.PIPE)
                         except subprocess.CalledProcessError as e:
                             print(e.stderr.decode("utf-8") if e.stderr else e)
@@ -672,8 +688,8 @@ Keys:
                 if State == "running":
                     try:
                         cwd = os.getcwd()
-                        subprocess.run([VboxManagePath, "controlvm", CurrentVM, "screenshotpng", f"{cwd}\\screenshot.png"], check=True, stderr=subprocess.PIPE)
-                        os.startfile(f"{cwd}\\screenshot.png")
+                        subprocess.run([str(VboxManagePath), "controlvm", str(CurrentVM), "screenshotpng", f"{cwd}\\screenshot.png"], check=True, stderr=subprocess.PIPE)
+                        getattr(os, "startfile")(f"{cwd}\\screenshot.png")
                     except subprocess.CalledProcessError as e:
                         print(e.stderr.decode("utf-8"))
                         print("Error occurred while taking screenshot, check above for details.")
